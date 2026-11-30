@@ -1,0 +1,4 @@
+UTILISATION DES SCRIPTS POWER QUERY (Excel > Données > Obtenir des données > Requête vide > Éditeur avancé)
+1. Créez une requête "DossierSources" (valeur texte) : "C:\chemin\vers\dossier_KPI_RH\sources_excel\"
+2. Collez chaque fichier .pq dans une nouvelle requête vide (nom = nom du fichier sans extension).
+3. Chargez les requêtes dans le modèle de données ; créez les relations sur [matricule] et [mois].

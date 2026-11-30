@@ -1,0 +1,19 @@
+{
+  "effectif": 120,
+  "anciennete": 6.9,
+  "handicap": 5.8,
+  "femmes": 44.2,
+  "absenteisme": 4.99,
+  "turnover": 16.12,
+  "hs": 2440,
+  "cout_hs": 71982,
+  "err_paie": 1.31,
+  "cout_admin": 199,
+  "onboarding": 5.1,
+  "offboarding": 4.4,
+  "conformite": 98.6,
+  "delai_support": 2.1,
+  "satisfaction": 3.82,
+  "sanctions": 35,
+  "sanctions_contestees": 3
+}

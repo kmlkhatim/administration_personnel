@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau de bord KPI – Administration du personnel</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#1b2333;--mut:#6b7587;--bd:#e3e8f1;--p:#2f6fed;--ok:#16a34a;--warn:#f59e0b;--bad:#dc2626;--grid:rgba(0,0,0,.07)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1523;--card:#18213a;--tx:#e8ecf6;--mut:#97a3bb;--bd:#26314d;--grid:rgba(255,255,255,.08)}}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--tx)}
+header{padding:22px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1{font-size:22px;margin:0}header span{color:var(--mut);font-size:13px}
+nav{display:flex;gap:8px;padding:0 28px 14px;flex-wrap:wrap}
+nav button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:20px;cursor:pointer;font-size:13px;transition:.2s}
+nav button.on,nav button:hover{background:var(--p);color:#fff;border-color:var(--p)}
+main{padding:0 28px 40px}
+.sec{display:none}.sec.on{display:block;animation:fade .5s}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;transition:.25s;animation:rise .6s both}
+.kpi:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(0,0,0,.1)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.kpi small{color:var(--mut);font-size:12px}.kpi b{display:block;font-size:28px;margin:6px 0 2px}.kpi i{font-style:normal;font-size:11px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:1100px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;min-width:0}
+.card h3{margin:0 0 10px;font-size:14px}.cv{position:relative;height:clamp(230px,calc((100vh - 400px)/2),460px)}
+.f{font-size:11px;color:var(--mut);margin-top:8px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<header><h1>Administration du personnel – Tableau de bord KPI</h1><span>Période : janv.–oct. 2026 · Données d'exemple</span></header>
+<nav id="nav"></nav>
+<main>
+<section class="sec on" id="s0"><div class="kpis" id="k0"></div><div class="grid">
+ <div class="card"><h3>Répartition par type de contrat</h3><div class="cv"><canvas id="c_contrat"></canvas></div></div>
+ <div class="card"><h3>Pyramide des âges (F / H)</h3><div class="cv"><canvas id="c_pyr"></canvas></div></div>
+ <div class="card"><h3>Effectif par département</h3><div class="cv"><canvas id="c_dept"></canvas></div></div><div class="card"><h3>Ancienneté (tranches)</h3><div class="cv"><canvas id="c_anc"></canvas></div></div><div class="card"><h3>Salaire brut moyen par département (€)</h3><div class="cv"><canvas id="c_sal"></canvas></div></div><div class="card"><h3>Parité par département</h3><div class="cv"><canvas id="c_sd"></canvas></div></div></div></section>
+<section class="sec" id="s1"><div class="kpis" id="k1"></div><div class="grid">
+ <div class="card"><h3>Taux d'absentéisme mensuel (%)</h3><div class="cv"><canvas id="c_abs"></canvas></div></div>
+ <div class="card"><h3>Taux de turnover mensuel (%)</h3><div class="cv"><canvas id="c_turn"></canvas></div></div>
+ <div class="card"><h3>Heures d'absence par motif</h3><div class="cv"><canvas id="c_motif"></canvas></div></div>
+ <div class="card"><h3>Heures supplémentaires par mois</h3><div class="cv"><canvas id="c_hs"></canvas></div></div><div class="card"><h3>Absentéisme par département (%)</h3><div class="cv"><canvas id="c_ad"></canvas></div></div><div class="card"><h3>Absentéisme par type de contrat (%)</h3><div class="cv"><canvas id="c_ac"></canvas></div></div></div></section>
+<section class="sec" id="s2"><div class="kpis" id="k2"></div><div class="grid">
+ <div class="card"><h3>Masse salariale brute vs budget (€)</h3><div class="cv"><canvas id="c_masse"></canvas></div></div>
+ <div class="card"><h3>Taux d'erreur de paie (%)</h3><div class="cv"><canvas id="c_err"></canvas></div></div><div class="card"><h3>Coût des heures sup (€)</h3><div class="cv"><canvas id="c_chs"></canvas></div></div><div class="card"><h3>Coût administratif RH (€)</h3><div class="cv"><canvas id="c_cad"></canvas></div></div><div class="card"><h3>Charges patronales / masse brute (%)</h3><div class="cv"><canvas id="c_cp"></canvas></div></div><div class="card"><h3>Écart au budget (%)</h3><div class="cv"><canvas id="c_ec"></canvas></div></div></div></section>
+<section class="sec" id="s3"><div class="kpis" id="k3"></div><div class="grid">
+ <div class="card"><h3>Sanctions par type</h3><div class="cv"><canvas id="c_st"></canvas></div></div>
+ <div class="card"><h3>Sanctions par gravité</h3><div class="cv"><canvas id="c_sg"></canvas></div></div>
+ <div class="card"><h3>Sanctions par mois</h3><div class="cv"><canvas id="c_sm"></canvas></div></div><div class="card"><h3>Sanctions par motif</h3><div class="cv"><canvas id="c_smo"></canvas></div></div><div class="card"><h3>Délai moyen de procédure (jours)</h3><div class="cv"><canvas id="c_sdl"></canvas></div></div><div class="card"><h3>Sanctions par département</h3><div class="cv"><canvas id="c_sdp"></canvas></div></div></div>
+ <p class="f">Types : avertissement, blâme, mise à pied disciplinaire, mutation, rétrogradation, licenciement (faute simple / grave / lourde).</p></section>
+<section class="sec" id="s4"><div class="kpis" id="k4"></div><div class="grid">
+ <div class="card"><h3>Respect des délais réglementaires (%)</h3><div class="cv"><canvas id="c_conf"></canvas></div></div>
+ <div class="card"><h3>Délai moyen de traitement des demandes (jours)</h3><div class="cv"><canvas id="c_sup"></canvas></div></div>
+ <div class="card"><h3>Onboarding vs offboarding (jours)</h3><div class="cv"><canvas id="c_onb"></canvas></div></div><div class="card"><h3>Satisfaction des demandes (notes)</h3><div class="cv"><canvas id="c_sat"></canvas></div></div><div class="card"><h3>Demandes par catégorie</h3><div class="cv"><canvas id="c_sn"></canvas></div></div><div class="card"><h3>Conformité globale par obligation (%)</h3><div class="cv"><canvas id="c_cg"></canvas></div></div></div></section>
+</main>
+<script>
+const D=__DATA__, K=D.kpi, M=D.mois.map(m=>{const[a,b]=m.split("-");return["janv","févr","mars","avr","mai","juin","juil","août","sept","oct","nov","déc"][+b-1]});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const PAL=["#2f6fed","#16a34a","#f59e0b","#dc2626","#8b5cf6","#06b6d4","#ec4899","#64748b"];
+Chart.defaults.font.family="Arial";Chart.defaults.color=css("--mut");Chart.defaults.borderColor=css("--grid");
+Chart.defaults.animation={duration:1400,easing:"easeOutQuart"};
+const fmt=n=>n.toLocaleString("fr-FR");
+const tabs=["Effectifs","Temps de travail","Paie & coûts","Sanctions","Processus & conformité"];
+const nav=document.getElementById("nav");
+tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;if(!i)b.className="on";b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){document.querySelectorAll(".sec").forEach((s,j)=>s.classList.toggle("on",i==j));nav.querySelectorAll("button").forEach((b,j)=>b.classList.toggle("on",i==j));
+ Object.values(charts[i]||[]).forEach(c=>{c.reset();c.update()});count(document.getElementById("k"+i))}
+function kpis(id,list){const el=document.getElementById(id);list.forEach(([l,v,u,sub,cls],n)=>{const d=document.createElement("div");d.className="kpi";d.style.animationDelay=n*70+"ms";
+ d.innerHTML=`<small>${l}</small><b class="${cls||""}" data-v="${v}" data-d="${String(v).includes('.')?1:0}">0</b><i>${u||""} ${sub||""}</i>`;el.appendChild(d)})}
+function count(root){root.querySelectorAll("b").forEach(b=>{const v=+b.dataset.v,dec=+b.dataset.d,t0=performance.now();
+ (function f(t){const p=Math.min((t-t0)/1200,1),e=1-Math.pow(1-p,3);b.textContent=(v*e).toLocaleString("fr-FR",{minimumFractionDigits:dec,maximumFractionDigits:dec});if(p<1)requestAnimationFrame(f)})(t0)})}
+kpis("k0",[["Effectif actif",K.effectif,"salariés"],["Ancienneté moyenne",K.anciennete,"ans"],["Part de femmes",K.femmes,"%"],["Travailleurs handicapés",K.handicap,"%","(obj. légal 6 %)",K.handicap>=6?"ok":"warn"]]);
+kpis("k1",[["Taux d'absentéisme",K.absenteisme,"%","",K.absenteisme>5?"bad":"ok"],["Taux de turnover (période)",K.turnover,"%","",K.turnover>12?"warn":"ok"],["Heures supplémentaires",K.hs,"h"],["Coût des heures sup",K.cout_hs,"€"]]);
+kpis("k2",[["Taux d'erreur de paie",K.err_paie,"%","",K.err_paie>2?"warn":"ok"],["Coût admin RH / salarié",K.cout_admin,"€ / mois"],["Masse salariale (dernier mois)",D.masse.at(-1),"€"],["Écart au budget",+((D.masse.at(-1)/D.budget.at(-1)-1)*100).toFixed(1),"%","",D.masse.at(-1)>D.budget.at(-1)?"warn":"ok"]]);
+kpis("k3",[["Sanctions prononcées",K.sanctions,"dossiers"],["Sanctions contestées",K.sanctions_contestees,"dossiers"],["Taux de contestation",+(K.sanctions_contestees/K.sanctions*100).toFixed(1),"%"]]);
+kpis("k4",[["Délai onboarding",K.onboarding,"jours"],["Délai offboarding",K.offboarding,"jours"],["Respect délais réglementaires",K.conformite,"%","",K.conformite>=95?"ok":"warn"],["Délai traitement demandes",K.delai_support,"jours"],["Satisfaction interne",K.satisfaction,"/ 5"]]);
+const lab=o=>Object.keys(o),val=o=>Object.values(o);
+const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{position:"bottom"}}};
+const mk=(id,cfg)=>new Chart(document.getElementById(id),cfg);
+const ds=(l,d,c,x={})=>({label:l,data:d,borderColor:c,backgroundColor:c+"cc",borderWidth:2,tension:.35,borderRadius:6,...x});
+const delayed={delay:c=>c.dataIndex*90+c.datasetIndex*150};
+const charts=[
+{c1:mk("c_contrat",{type:"doughnut",data:{labels:lab(D.contrat),datasets:[{data:val(D.contrat),backgroundColor:PAL,borderWidth:0}]},options:{...base,cutout:"62%",animation:{animateRotate:true,animateScale:true,duration:1600}}}),
+ c2:mk("c_pyr",{type:"bar",data:{labels:["<25","25-34","35-44","45-54","55+"],datasets:[ds("Femmes",D.pyr_f.map(x=>-x),PAL[6]),ds("Hommes",D.pyr_h,PAL[0])]},options:{...base,indexAxis:"y",scales:{x:{stacked:true,ticks:{callback:v=>Math.abs(v)}},y:{stacked:true}},animation:delayed}}),
+ c3:mk("c_dept",{type:"bar",data:{labels:lab(D.dept),datasets:[ds("Salariés",val(D.dept),PAL[1])]},options:{...base,plugins:{legend:{display:false}},animation:delayed}})},
+{c1:mk("c_abs",{type:"line",data:{labels:M,datasets:[ds("Absentéisme %",D.absent,PAL[3],{fill:true,backgroundColor:PAL[3]+"22",pointRadius:4})]},options:{...base,plugins:{legend:{display:false}}}}),
+ c2:mk("c_turn",{type:"bar",data:{labels:M,datasets:[ds("Turnover %",D.turn,PAL[2])]},options:{...base,plugins:{legend:{display:false}},animation:delayed}}),
+ c3:mk("c_motif",{type:"polarArea",data:{labels:lab(D.motif),datasets:[{data:val(D.motif),backgroundColor:PAL.map(c=>c+"b0")}]},options:{...base,animation:{animateRotate:true,animateScale:true,duration:1600}}}),
+ c4:mk("c_hs",{type:"line",data:{labels:M,datasets:[ds("Heures sup",D.hs,PAL[4],{fill:true,backgroundColor:PAL[4]+"22"})]},options:{...base,plugins:{legend:{display:false}}}})},
+{c1:mk("c_masse",{type:"bar",data:{labels:M,datasets:[ds("Masse salariale brute",D.masse,PAL[0]),ds("Charges patronales",D.charges,PAL[5]),ds("Budget",D.budget,PAL[3],{type:"line",fill:false,borderDash:[6,4],pointRadius:3})]},options:{...base,animation:delayed}}),
+ c2:mk("c_err",{type:"line",data:{labels:M,datasets:[ds("Erreurs %",D.err,PAL[3],{fill:true,backgroundColor:PAL[3]+"22",pointRadius:4})]},options:{...base,plugins:{legend:{display:false}}}})},
+{c1:mk("c_st",{type:"bar",data:{labels:lab(D.san_t),datasets:[ds("Sanctions",val(D.san_t),PAL[3])]},options:{...base,indexAxis:"y",plugins:{legend:{display:false}},animation:delayed}}),
+ c2:mk("c_sg",{type:"doughnut",data:{labels:lab(D.san_g),datasets:[{data:val(D.san_g),backgroundColor:[PAL[3],PAL[2],PAL[1]],borderWidth:0}]},options:{...base,cutout:"60%",animation:{animateRotate:true,duration:1600}}}),
+ c3:mk("c_sm",{type:"line",data:{labels:M,datasets:[ds("Sanctions",D.san_m,PAL[4],{fill:true,backgroundColor:PAL[4]+"22",stepped:false})]},options:{...base,plugins:{legend:{display:false}}}})},
+{c1:mk("c_conf",{type:"line",data:{labels:M,datasets:Object.keys(D.conf).map((k,i)=>ds(k,D.conf[k],PAL[i],{pointRadius:3}))},options:{...base,scales:{y:{min:60,max:100}}}}),
+ c2:mk("c_sup",{type:"bar",data:{labels:lab(D.sup_c),datasets:[ds("Jours",val(D.sup_c),PAL[5])]},options:{...base,plugins:{legend:{display:false}},animation:delayed}}),
+ c3:mk("c_onb",{type:"bar",data:{labels:["Onboarding","Offboarding"],datasets:[ds("Jours",[K.onboarding,K.offboarding],PAL[0])]},options:{...base,plugins:{legend:{display:false}},animation:delayed}})}
+];
+
+charts[0].c4=mk("c_anc",{type:"bar",data:{labels:lab(D.anc),datasets:[ds("Salariés",val(D.anc),PAL[2])]},options:{...base,plugins:{legend:{display:false}},animation:delayed}});
+charts[0].c5=mk("c_sal",{type:"bar",data:{labels:lab(D.sal),datasets:[ds("€",val(D.sal),PAL[4])]},options:{...base,indexAxis:"y",plugins:{legend:{display:false}},animation:delayed}});
+charts[0].c6=mk("c_sd",{type:"bar",data:{labels:D.sexe_dep_l,datasets:[ds("Femmes",D.sexe_dep_f,PAL[6]),ds("Hommes",D.sexe_dep_h,PAL[0])]},options:{...base,scales:{x:{stacked:true},y:{stacked:true}},animation:delayed}});
+charts[1].c5=mk("c_ad",{type:"bar",data:{labels:lab(D.abs_dep),datasets:[ds("%",val(D.abs_dep),PAL[3])]},options:{...base,plugins:{legend:{display:false}},animation:delayed}});
+charts[1].c6=mk("c_ac",{type:"doughnut",data:{labels:lab(D.abs_ctr),datasets:[{data:val(D.abs_ctr),backgroundColor:PAL,borderWidth:0}]},options:{...base,cutout:"55%",animation:{animateRotate:true,duration:1600}}});
+charts[2].c3=mk("c_chs",{type:"bar",data:{labels:M,datasets:[ds("€",D.cout_hs,PAL[2])]},options:{...base,plugins:{legend:{display:false}},animation:delayed}});
+charts[2].c4=mk("c_cad",{type:"line",data:{labels:M,datasets:[ds("€",D.cout_admin,PAL[5],{fill:true,backgroundColor:PAL[5]+"22"})]},options:{...base,plugins:{legend:{display:false}}}});
+charts[2].c5=mk("c_cp",{type:"line",data:{labels:M,datasets:[ds("%",D.charges_pct,PAL[4])]},options:{...base,plugins:{legend:{display:false}}}});
+charts[2].c6=mk("c_ec",{type:"bar",data:{labels:M,datasets:[ds("%",D.ecart,PAL[1])]},options:{...base,plugins:{legend:{display:false}},animation:delayed}});
+charts[3].c4=mk("c_smo",{type:"doughnut",data:{labels:lab(D.san_mot),datasets:[{data:val(D.san_mot),backgroundColor:PAL,borderWidth:0}]},options:{...base,cutout:"55%",animation:{animateRotate:true,duration:1600}}});
+charts[3].c5=mk("c_sdl",{type:"bar",data:{labels:lab(D.san_del),datasets:[ds("jours",val(D.san_del),PAL[2])]},options:{...base,plugins:{legend:{display:false}},animation:delayed}});
+charts[3].c6=mk("c_sdp",{type:"bar",data:{labels:lab(D.san_dep),datasets:[ds("Sanctions",val(D.san_dep),PAL[3])]},options:{...base,plugins:{legend:{display:false}},animation:delayed}});
+charts[4].c4=mk("c_sat",{type:"bar",data:{labels:lab(D.sat),datasets:[ds("Demandes",val(D.sat),PAL[1])]},options:{...base,plugins:{legend:{display:false}},animation:delayed}});
+charts[4].c5=mk("c_sn",{type:"polarArea",data:{labels:lab(D.sup_n),datasets:[{data:val(D.sup_n),backgroundColor:PAL.map(c=>c+"b0")}]},options:{...base,animation:{animateRotate:true,animateScale:true,duration:1600}}});
+charts[4].c6=mk("c_cg",{type:"bar",data:{labels:lab(D.conf_g),datasets:[ds("%",val(D.conf_g),PAL[0])]},options:{...base,indexAxis:"y",scales:{x:{min:80,max:100}},plugins:{legend:{display:false}},animation:delayed}});
+count(document.getElementById("k0"));
+</script>
+</body>
+</html>

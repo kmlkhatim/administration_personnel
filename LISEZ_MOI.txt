@@ -1,0 +1,8 @@
+DOSSIER KPI RH – ADMINISTRATION DU PERSONNEL
+sources_excel/  : 7 fichiers Excel d'exemple (effectifs, absences, paie, sanctions, processus, support, conformité)
+power_query/    : scripts M (Excel > Éditeur avancé) pour charger/transformer les sources + calcul des KPI
+python/         : 01_generer_donnees.py (régénère les Excel) · 02_construire_dashboard.py (calcule les KPI -> HTML)
+sortie/         : dashboard.html (Chart.js, animations) + kpi.json
+Utilisation : python python/01_generer_donnees.py && python python/02_construire_dashboard.py
+Prérequis : pip install pandas openpyxl. Ouvrir dashboard.html dans un navigateur (connexion internet pour Chart.js via cdnjs).
+Remplacez les Excel par vos vraies données en gardant les mêmes noms de colonnes.
